@@ -1,6 +1,8 @@
 'use client';
 
 import { useState, useEffect } from 'react';
+import { Card } from '@/components/ui/card';
+import { Badge } from '@/components/ui/badge';
 
 type Emotion = 'annoyed' | 'frustrated' | 'angry' | 'furious' | 'hostile';
 
@@ -22,7 +24,7 @@ export default function Avatar({ isActive = false }: AvatarProps) {
     const emotionInterval = setInterval(() => {
       currentIndex = (currentIndex + 1) % emotions.length;
       setEmotion(emotions[currentIndex]);
-    }, 3000); // Change emotion every 3 seconds
+    }, 3000);
 
     return () => clearInterval(emotionInterval);
   }, [isActive]);
@@ -32,232 +34,276 @@ export default function Avatar({ isActive = false }: AvatarProps) {
     if (!isActive) return;
 
     const pulseInterval = setInterval(() => {
-      setPulseScale(prev => prev === 1 ? 1.05 : 1);
+      setPulseScale(prev => prev === 1 ? 1.1 : 1);
     }, 500);
 
     return () => clearInterval(pulseInterval);
   }, [isActive]);
 
-  // Emotion-specific features
-  const getEmotionFeatures = () => {
+  // Pixel art color palette with more shades
+  const colors = {
+    skin: '#f3d5b5',
+    skinMid: '#e8c9a8',
+    skinDark: '#d4a574',
+    skinShadow: '#c09060',
+    hair: '#3A3A3A',
+    hairLight: '#4A4A4A',
+    hairDark: '#2c2416',
+    eye: '#2c2416',
+    eyeWhite: '#ffffff',
+    eyeGray: '#e8e8e8',
+    mouth: '#8B4513',
+    mouthDark: '#5c2d0d',
+    angry: '#dc2626',
+    angryLight: '#ef4444',
+    blush: '#f5a5a5',
+  };
+
+  // Get pixel grid based on emotion (32x32 grid for more detail)
+  const getPixelGrid = (): string[][] => {
+    // Base head structure with prominent hair
+    const base = [
+      ['0','0','0','0','0','0','0','0','0','0','0','0','0','0','0','0','0','0','0','0','0','0','0','0','0','0','0','0','0','0','0','0'],
+      ['0','0','0','0','0','0','0','0','H','H','H','H','H','H','H','H','H','H','H','H','H','H','H','H','0','0','0','0','0','0','0','0'],
+      ['0','0','0','0','0','0','H','H','H','H','H','h','h','h','h','h','h','h','h','h','h','H','H','H','H','H','0','0','0','0','0','0'],
+      ['0','0','0','0','0','H','H','h','h','h','h','h','h','h','h','h','h','h','h','h','h','h','h','h','h','H','H','0','0','0','0','0'],
+      ['0','0','0','0','H','H','h','h','h','h','h','h','h','h','h','h','h','h','h','h','h','h','h','h','h','h','H','H','0','0','0','0'],
+      ['0','0','0','H','H','h','h','h','H','h','h','h','h','h','h','h','h','h','h','h','h','h','h','h','H','h','h','H','H','0','0','0'],
+      ['0','0','0','H','h','h','h','H','H','h','h','h','h','h','h','h','h','h','h','h','h','h','h','h','H','H','h','h','h','H','0','0'],
+      ['0','0','H','H','h','h','h','H','S','S','S','S','S','S','S','S','S','S','S','S','S','S','S','S','H','h','h','h','H','H','0','0'],
+      ['0','0','H','h','h','h','S','S','S','S','S','S','S','S','S','S','S','S','S','S','S','S','S','S','S','S','h','h','h','H','0','0'],
+      ['0','0','H','h','h','S','S','S','s','s','S','S','S','S','S','S','S','S','S','S','S','S','s','s','S','S','S','h','h','H','0','0'],
+      ['0','H','h','h','S','S','S','s','s','s','s','S','S','S','S','S','S','S','S','S','S','s','s','s','s','S','S','S','h','h','H','0'],
+      ['0','H','h','S','S','S','s','s','s','s','s','s','S','S','S','S','S','S','S','S','s','s','s','s','s','s','S','S','S','h','H','0'],
+    ];
+
+    // Different facial expressions for each emotion
     switch (emotion) {
       case 'annoyed':
-        return {
-          eyebrowAngle: 10,
-          eyeSize: 8,
-          mouthCurve: 'M 70 135 Q 100 125, 130 135',
-          browFurrow: 2,
-          faceColor: '#FFD4A3',
-        };
+        return [
+          ...base,
+          ['0','H','h','S','S','S','s','s','s','s','s','s','s','S','S','S','S','S','S','s','s','s','s','s','s','s','S','S','S','h','H','0'],
+          ['0','H','h','S','S','S','S','s','s','s','s','s','s','S','S','S','S','S','S','s','s','s','s','s','s','S','S','S','S','h','H','0'],
+          ['0','H','h','S','S','S','S','S','S','S','S','S','S','S','S','S','S','S','S','S','S','S','S','S','S','S','S','S','S','h','H','0'],
+          ['0','H','h','S','S','M','M','M','S','S','S','S','S','S','S','S','S','S','S','S','S','S','S','M','M','M','S','S','S','h','H','0'], // Eyebrows
+          ['0','H','h','S','S','S','M','M','M','S','S','S','S','S','S','S','S','S','S','S','S','S','M','M','M','S','S','S','S','h','H','0'],
+          ['0','H','h','S','S','S','S','S','S','S','S','S','S','S','S','S','S','S','S','S','S','S','S','S','S','S','S','S','S','h','H','0'],
+          ['0','H','h','S','S','S','G','W','W','E','E','S','S','S','S','S','S','S','S','S','S','G','W','W','E','E','S','S','S','h','H','0'], // Eyes
+          ['0','H','h','S','S','G','W','W','W','W','E','S','S','S','S','S','S','S','S','S','G','W','W','W','W','E','S','S','S','h','H','0'],
+          ['0','H','h','S','S','S','W','W','E','E','E','S','S','S','S','S','S','S','S','S','S','W','W','E','E','E','S','S','S','h','H','0'],
+          ['0','H','h','S','S','S','S','E','E','E','S','S','S','S','S','S','S','S','S','S','S','S','E','E','E','S','S','S','S','h','H','0'],
+          ['0','H','h','S','S','S','S','S','S','S','S','S','S','S','S','S','S','S','S','S','S','S','S','S','S','S','S','S','S','h','H','0'],
+          ['0','H','h','S','S','S','S','S','S','S','S','S','S','D','D','D','D','D','D','S','S','S','S','S','S','S','S','S','S','h','H','0'], // Nose
+          ['0','H','h','S','S','S','S','S','S','S','S','S','S','S','D','D','D','D','S','S','S','S','S','S','S','S','S','S','S','h','H','0'],
+          ['0','H','h','S','S','S','S','S','S','S','S','S','S','S','S','D','D','S','S','S','S','S','S','S','S','S','S','S','S','h','H','0'],
+          ['0','H','h','S','S','S','S','S','S','S','S','S','S','S','S','S','S','S','S','S','S','S','S','S','S','S','S','S','S','h','H','0'],
+          ['0','H','h','S','S','S','S','S','M','M','M','M','M','M','M','M','M','M','M','M','M','M','M','S','S','S','S','S','S','h','H','0'], // Mouth
+          ['0','H','h','h','S','S','S','S','S','M','M','M','M','M','M','M','M','M','M','M','M','M','S','S','S','S','S','S','h','h','H','0'],
+          ['0','H','h','h','S','S','S','S','S','S','S','S','S','S','S','S','S','S','S','S','S','S','S','S','S','S','S','S','h','h','H','0'],
+          ['0','0','H','h','h','S','S','S','S','S','S','S','S','S','S','S','S','S','S','S','S','S','S','S','S','S','S','h','h','H','0','0'],
+          ['0','0','H','H','h','h','S','S','S','S','S','S','S','S','S','S','S','S','S','S','S','S','S','S','S','S','h','h','H','H','0','0'],
+          ['0','0','0','H','H','h','h','h','h','S','S','S','S','S','S','S','S','S','S','S','S','S','h','h','h','h','H','H','0','0','0','0'],
+        ];
+
       case 'frustrated':
-        return {
-          eyebrowAngle: 15,
-          eyeSize: 9,
-          mouthCurve: 'M 70 135 Q 100 120, 130 135',
-          browFurrow: 3,
-          faceColor: '#FFCB99',
-        };
+        return [
+          ...base,
+          ['0','H','h','S','S','S','s','s','s','s','s','s','s','S','S','S','S','S','S','s','s','s','s','s','s','s','S','S','S','h','H','0'],
+          ['0','H','h','S','S','S','S','s','s','s','s','s','s','S','S','S','S','S','S','s','s','s','s','s','s','S','S','S','S','h','H','0'],
+          ['0','H','h','S','S','S','S','S','S','S','S','S','S','S','S','S','S','S','S','S','S','S','S','S','S','S','S','S','S','h','H','0'],
+          ['0','H','h','S','S','S','M','M','M','S','S','S','S','S','S','S','S','S','S','S','S','S','S','M','M','M','S','S','S','h','H','0'], // Eyebrows angled
+          ['0','H','h','S','S','S','S','M','M','M','S','S','S','S','S','S','S','S','S','S','S','S','M','M','M','S','S','S','S','h','H','0'],
+          ['0','H','h','S','S','S','S','S','M','M','S','S','S','S','S','S','S','S','S','S','S','S','M','M','S','S','S','S','S','h','H','0'],
+          ['0','H','h','S','S','S','G','W','W','E','E','S','S','S','S','S','S','S','S','S','S','G','W','W','E','E','S','S','S','h','H','0'], // Eyes
+          ['0','H','h','S','S','G','W','W','W','W','E','E','S','S','S','S','S','S','S','S','G','W','W','W','W','E','E','S','S','h','H','0'],
+          ['0','H','h','S','S','S','W','W','E','E','E','S','S','S','S','S','S','S','S','S','S','W','W','E','E','E','S','S','S','h','H','0'],
+          ['0','H','h','S','S','S','S','E','E','E','S','S','S','S','S','S','S','S','S','S','S','S','E','E','E','S','S','S','S','h','H','0'],
+          ['0','H','h','S','S','S','S','S','S','S','S','S','S','S','S','S','S','S','S','S','S','S','S','S','S','S','S','S','S','h','H','0'],
+          ['0','H','h','S','S','S','S','S','S','S','S','S','S','D','D','D','D','D','D','S','S','S','S','S','S','S','S','S','S','h','H','0'], // Nose
+          ['0','H','h','S','S','S','S','S','S','S','S','S','S','S','D','D','D','D','S','S','S','S','S','S','S','S','S','S','S','h','H','0'],
+          ['0','H','h','S','S','S','S','S','S','S','S','S','S','S','S','D','D','S','S','S','S','S','S','S','S','S','S','S','S','h','H','0'],
+          ['0','H','h','S','S','S','S','S','S','S','S','S','S','S','S','S','S','S','S','S','S','S','S','S','S','S','S','S','S','h','H','0'],
+          ['0','H','h','S','S','S','M','M','M','M','M','M','M','M','M','M','M','M','M','M','M','M','M','M','M','M','S','S','S','h','H','0'], // Mouth frown
+          ['0','H','h','h','S','S','S','M','M','M','M','M','M','M','M','M','M','M','M','M','M','M','M','M','M','S','S','S','h','h','H','0'],
+          ['0','H','h','h','S','S','S','S','S','S','S','S','S','S','S','S','S','S','S','S','S','S','S','S','S','S','S','S','h','h','H','0'],
+          ['0','0','H','h','h','S','S','S','S','S','S','S','S','S','S','S','S','S','S','S','S','S','S','S','S','S','S','h','h','H','0','0'],
+          ['0','0','H','H','h','h','S','S','S','S','S','S','S','S','S','S','S','S','S','S','S','S','S','S','S','S','h','h','H','H','0','0'],
+          ['0','0','0','H','H','h','h','h','h','S','S','S','S','S','S','S','S','S','S','S','S','S','h','h','h','h','H','H','0','0','0','0'],
+        ];
+
       case 'angry':
-        return {
-          eyebrowAngle: 20,
-          eyeSize: 10,
-          mouthCurve: 'M 65 140 L 100 125 L 135 140',
-          browFurrow: 4,
-          faceColor: '#FFC28F',
-        };
+        return [
+          ...base,
+          ['0','H','h','S','S','S','s','s','s','s','s','s','s','S','S','S','S','S','S','s','s','s','s','s','s','s','S','S','S','h','H','0'],
+          ['0','H','h','S','S','S','S','s','s','s','s','s','s','S','S','S','S','S','S','s','s','s','s','s','s','S','S','S','S','h','H','0'],
+          ['0','H','h','S','S','S','S','B','B','B','B','S','S','S','S','S','S','S','S','S','S','B','B','B','B','S','S','S','S','h','H','0'], // Blush
+          ['0','H','h','S','S','S','S','M','M','M','M','S','S','S','S','S','S','S','S','S','S','M','M','M','M','S','S','S','S','h','H','0'], // Eyebrows V
+          ['0','H','h','S','S','S','S','S','M','M','M','M','S','S','S','S','S','S','S','S','M','M','M','M','S','S','S','S','S','h','H','0'],
+          ['0','H','h','S','S','S','S','S','S','M','M','M','S','S','S','S','S','S','S','S','M','M','M','S','S','S','S','S','S','h','H','0'],
+          ['0','H','h','S','S','R','R','G','W','W','E','E','S','S','S','S','S','S','S','S','R','G','W','W','E','E','R','S','S','h','H','0'], // Angry eyes
+          ['0','H','h','S','S','R','G','W','W','W','W','E','E','S','S','S','S','S','S','R','G','W','W','W','W','E','E','R','S','h','H','0'],
+          ['0','H','h','S','S','R','S','W','W','E','E','E','E','S','S','S','S','S','S','S','S','W','W','E','E','E','E','R','S','h','H','0'],
+          ['0','H','h','S','S','S','S','S','E','E','E','E','S','S','S','S','S','S','S','S','S','S','E','E','E','E','S','S','S','h','H','0'],
+          ['0','H','h','S','S','S','S','S','S','S','S','S','S','S','S','S','S','S','S','S','S','S','S','S','S','S','S','S','S','h','H','0'],
+          ['0','H','h','S','S','S','S','S','S','S','S','S','S','D','D','D','D','D','D','S','S','S','S','S','S','S','S','S','S','h','H','0'], // Nose
+          ['0','H','h','S','S','S','S','S','S','S','S','S','S','S','D','D','D','D','S','S','S','S','S','S','S','S','S','S','S','h','H','0'],
+          ['0','H','h','S','S','S','S','S','S','S','S','S','S','S','S','D','D','S','S','S','S','S','S','S','S','S','S','S','S','h','H','0'],
+          ['0','H','h','S','S','S','S','S','S','S','S','S','S','S','S','S','S','S','S','S','S','S','S','S','S','S','S','S','S','h','H','0'],
+          ['0','H','h','S','S','M','M','M','M','M','M','M','M','M','M','M','M','M','M','M','M','M','M','M','M','M','M','M','S','h','H','0'], // Big frown
+          ['0','H','h','h','S','M','M','M','M','M','M','M','M','M','M','M','M','M','M','M','M','M','M','M','M','M','M','S','h','h','H','0'],
+          ['0','H','h','h','S','S','S','S','S','S','S','S','S','S','S','S','S','S','S','S','S','S','S','S','S','S','S','S','h','h','H','0'],
+          ['0','0','H','h','h','S','S','S','S','S','S','S','S','S','S','S','S','S','S','S','S','S','S','S','S','S','S','h','h','H','0','0'],
+          ['0','0','H','H','h','h','S','S','S','S','S','S','S','S','S','S','S','S','S','S','S','S','S','S','S','S','h','h','H','H','0','0'],
+          ['0','0','0','H','H','h','h','h','h','S','S','S','S','S','S','S','S','S','S','S','S','S','h','h','h','h','H','H','0','0','0','0'],
+        ];
+
       case 'furious':
-        return {
-          eyebrowAngle: 25,
-          eyeSize: 11,
-          mouthCurve: 'M 60 145 L 100 120 L 140 145',
-          browFurrow: 5,
-          faceColor: '#FFB985',
-        };
+        return [
+          ...base,
+          ['0','H','h','S','S','S','s','s','s','s','s','s','s','S','S','S','S','S','S','s','s','s','s','s','s','s','S','S','S','h','H','0'],
+          ['0','H','h','S','S','S','S','s','s','s','s','s','s','B','B','B','B','B','B','s','s','s','s','s','s','S','S','S','S','h','H','0'],
+          ['0','H','h','S','S','A','A','S','B','B','B','S','S','S','S','S','S','S','S','S','S','B','B','B','S','A','A','S','S','h','H','0'], // Veins
+          ['0','H','h','S','A','A','S','S','M','M','M','M','S','S','S','S','S','S','S','S','M','M','M','M','S','S','A','A','S','h','H','0'], // Eyebrows
+          ['0','H','h','S','S','S','S','S','S','M','M','M','M','S','S','S','S','S','S','M','M','M','M','S','S','S','S','S','S','h','H','0'],
+          ['0','H','h','S','S','S','S','S','S','S','M','M','M','S','S','S','S','S','S','M','M','M','S','S','S','S','S','S','S','h','H','0'],
+          ['0','H','h','S','R','R','R','G','W','W','E','E','E','S','S','S','S','S','S','R','G','W','W','E','E','E','R','R','S','h','H','0'], // Very angry eyes
+          ['0','H','h','S','R','R','G','W','W','W','W','E','E','E','S','S','S','S','R','G','W','W','W','W','E','E','E','R','R','h','H','0'],
+          ['0','H','h','S','R','S','S','W','W','E','E','E','E','E','S','S','S','S','S','S','W','W','E','E','E','E','E','R','S','h','H','0'],
+          ['0','H','h','S','S','S','S','S','E','E','E','E','E','S','S','S','S','S','S','S','S','E','E','E','E','E','S','S','S','h','H','0'],
+          ['0','H','h','S','S','S','S','S','S','S','S','S','S','S','S','S','S','S','S','S','S','S','S','S','S','S','S','S','S','h','H','0'],
+          ['0','H','h','S','S','S','S','S','S','S','S','S','S','D','D','D','D','D','D','S','S','S','S','S','S','S','S','S','S','h','H','0'], // Nose
+          ['0','H','h','S','S','S','S','S','S','S','S','S','S','S','D','D','D','D','S','S','S','S','S','S','S','S','S','S','S','h','H','0'],
+          ['0','H','h','S','S','S','S','S','S','S','S','S','S','S','S','D','D','S','S','S','S','S','S','S','S','S','S','S','S','h','H','0'],
+          ['0','H','h','S','S','S','S','S','S','M','M','M','M','M','M','M','M','M','M','M','M','M','M','S','S','S','S','S','S','h','H','0'],
+          ['0','H','h','S','M','M','M','M','M','M','M','M','M','M','M','M','M','M','M','M','M','M','M','M','M','M','M','M','S','h','H','0'], // Shouting
+          ['0','H','h','h','M','M','M','M','M','m','m','m','m','m','m','m','m','m','m','m','m','m','m','M','M','M','M','M','h','h','H','0'],
+          ['0','H','h','h','S','M','M','m','m','m','m','m','m','m','m','m','m','m','m','m','m','m','m','m','m','M','M','S','h','h','H','0'],
+          ['0','0','H','h','h','S','S','S','S','S','S','S','S','S','S','S','S','S','S','S','S','S','S','S','S','S','S','h','h','H','0','0'],
+          ['0','0','H','H','h','h','S','S','S','S','S','S','S','S','S','S','S','S','S','S','S','S','S','S','S','S','h','h','H','H','0','0'],
+          ['0','0','0','H','H','h','h','h','h','S','S','S','S','S','S','S','S','S','S','S','S','S','h','h','h','h','H','H','0','0','0','0'],
+        ];
+
       case 'hostile':
-        return {
-          eyebrowAngle: 30,
-          eyeSize: 12,
-          mouthCurve: 'M 60 145 L 80 130 L 100 125 L 120 130 L 140 145',
-          browFurrow: 6,
-          faceColor: '#FFB07B',
-        };
+        return [
+          ...base,
+          ['0','H','h','S','S','S','s','s','s','s','s','s','s','S','S','S','S','S','S','s','s','s','s','s','s','s','S','S','S','h','H','0'],
+          ['0','H','h','A','A','A','S','s','s','s','s','s','s','B','B','B','B','B','B','s','s','s','s','s','s','S','A','A','A','h','H','0'],
+          ['0','H','h','A','A','S','A','A','B','B','B','S','S','S','S','S','S','S','S','S','S','B','B','B','A','A','S','A','A','h','H','0'], // Veins everywhere
+          ['0','H','h','S','A','A','S','S','M','M','M','M','M','S','S','S','S','S','S','M','M','M','M','M','S','S','A','A','S','h','H','0'], // Eyebrows
+          ['0','H','h','S','S','A','S','S','S','M','M','M','M','M','S','S','S','S','M','M','M','M','M','S','S','S','A','S','S','h','H','0'],
+          ['0','H','h','S','S','S','S','S','S','S','M','M','M','M','S','S','S','S','M','M','M','M','S','S','S','S','S','S','S','h','H','0'],
+          ['0','H','h','R','R','R','R','R','G','W','W','E','E','E','S','S','S','S','R','R','G','W','W','E','E','E','R','R','R','h','H','0'], // Maximum angry eyes
+          ['0','H','h','R','R','R','R','G','W','W','W','W','E','E','E','S','S','R','R','G','W','W','W','W','E','E','E','R','R','h','H','0'],
+          ['0','H','h','R','R','R','S','S','W','W','E','E','E','E','E','S','S','S','S','S','W','W','E','E','E','E','E','R','R','h','H','0'],
+          ['0','H','h','S','R','S','S','S','S','E','E','E','E','E','S','S','S','S','S','S','S','E','E','E','E','E','S','S','R','h','H','0'],
+          ['0','H','h','S','S','S','S','S','S','S','S','S','S','S','S','S','S','S','S','S','S','S','S','S','S','S','S','S','S','h','H','0'],
+          ['0','H','h','S','S','S','S','S','S','S','S','S','S','D','D','D','D','D','D','S','S','S','S','S','S','S','S','S','S','h','H','0'], // Nose
+          ['0','H','h','S','S','S','S','S','S','S','S','S','S','S','D','D','D','D','S','S','S','S','S','S','S','S','S','S','S','h','H','0'],
+          ['0','H','h','S','S','S','S','S','S','S','S','S','S','S','S','D','D','S','S','S','S','S','S','S','S','S','S','S','S','h','H','0'],
+          ['0','H','h','S','S','S','S','M','M','M','M','M','M','M','M','M','M','M','M','M','M','M','M','M','M','S','S','S','S','h','H','0'],
+          ['0','H','h','S','M','M','M','M','M','M','M','M','M','M','M','M','M','M','M','M','M','M','M','M','M','M','M','M','S','h','H','0'], // Gritted teeth
+          ['0','H','h','h','M','M','M','W','M','M','W','M','M','W','M','M','M','M','W','M','M','W','M','M','W','M','M','M','h','h','H','0'],
+          ['0','H','h','h','S','M','M','W','M','M','W','M','M','W','M','M','M','M','W','M','M','W','M','M','W','M','M','S','h','h','H','0'],
+          ['0','0','H','h','h','S','S','S','S','S','S','S','S','S','S','S','S','S','S','S','S','S','S','S','S','S','S','h','h','H','0','0'],
+          ['0','0','H','H','h','h','S','S','S','S','S','S','S','S','S','S','S','S','S','S','S','S','S','S','S','S','h','h','H','H','0','0'],
+          ['0','0','0','H','H','h','h','h','h','S','S','S','S','S','S','S','S','S','S','S','S','S','h','h','h','h','H','H','0','0','0','0'],
+        ];
     }
   };
 
-  const features = getEmotionFeatures();
+  const features = getPixelGrid();
+
+  const getEmotionBadgeVariant = () => {
+    switch (emotion) {
+      case 'annoyed':
+      case 'frustrated':
+        return 'secondary';
+      case 'angry':
+        return 'default';
+      case 'furious':
+      case 'hostile':
+        return 'destructive';
+    }
+  };
+
+  // Map pixel codes to colors
+  const getPixelColor = (code: string): string => {
+    switch (code) {
+      case '0': return 'transparent';
+      case 'H': return colors.hair;
+      case 'h': return colors.hairLight;
+      case 'S': return colors.skin;
+      case 's': return colors.skinMid;
+      case 'D': return colors.skinDark;
+      case 'd': return colors.skinShadow;
+      case 'E': return colors.eye;
+      case 'W': return colors.eyeWhite;
+      case 'G': return colors.eyeGray;
+      case 'M': return colors.mouth;
+      case 'm': return colors.mouthDark;
+      case 'R': return colors.angry;
+      case 'A': return colors.angryLight;
+      case 'B': return colors.blush;
+      default: return 'transparent';
+    }
+  };
+
+  const pixelSize = 8; // Size of each pixel in the grid (smaller for 32x32)
 
   return (
-    <div className="comic-panel bg-comic-yellow p-4 relative">
-      {/* Emotion label */}
-      <div className="absolute -top-4 left-1/2 transform -translate-x-1/2 bg-comic-red px-4 py-1 border-2 border-comic-black">
-        <span className="comic-text text-comic-white text-sm uppercase">
+    <Card className="relative overflow-hidden p-8 shadow-lg hover:shadow-xl transition-shadow duration-300">
+      {/* Emotion badge */}
+      <div className="absolute -top-3 left-1/2 transform -translate-x-1/2 z-10">
+        <Badge variant={getEmotionBadgeVariant()} className="text-xs font-semibold uppercase tracking-wider px-4 py-1.5 shadow-md">
           {emotion}
-        </span>
+        </Badge>
       </div>
 
-      <svg
-        width="200"
-        height="200"
-        viewBox="0 0 200 200"
+      {/* Pixel Art Grid */}
+      <div
+        className="mx-auto"
         style={{
+          display: 'grid',
+          gridTemplateColumns: `repeat(32, ${pixelSize}px)`,
+          gridTemplateRows: `repeat(32, ${pixelSize}px)`,
+          gap: '0px',
+          width: 'fit-content',
           transform: `scale(${pulseScale})`,
           transition: 'transform 0.3s ease-in-out',
+          imageRendering: 'pixelated',
+          filter: isActive ? 'drop-shadow(0 4px 6px rgba(0, 0, 0, 0.1))' : 'none',
         }}
       >
-        {/* Head */}
-        <ellipse
-          cx="100"
-          cy="100"
-          rx="60"
-          ry="70"
-          fill={features.faceColor}
-          stroke="black"
-          strokeWidth="3"
-        />
-
-        {/* Hair */}
-        <path
-          d="M 40 80 Q 40 35, 100 25 Q 160 35, 160 80"
-          fill="#4A4A4A"
-          stroke="black"
-          strokeWidth="3"
-        />
-
-        {/* Angry eyebrows - dynamic angle */}
-        <line
-          x1="65"
-          y1={85 - features.eyebrowAngle}
-          x2="85"
-          y2="88"
-          stroke="black"
-          strokeWidth={features.browFurrow}
-          strokeLinecap="round"
-        />
-        <line
-          x1="115"
-          y1="88"
-          x2="135"
-          y2={85 - features.eyebrowAngle}
-          stroke="black"
-          strokeWidth={features.browFurrow}
-          strokeLinecap="round"
-        />
-
-        {/* Eyes - size changes with emotion */}
-        <ellipse
-          cx="77"
-          cy="95"
-          rx={features.eyeSize}
-          ry={features.eyeSize + 2}
-          fill="black"
-        />
-        <ellipse
-          cx="123"
-          cy="95"
-          rx={features.eyeSize}
-          ry={features.eyeSize + 2}
-          fill="black"
-        />
-
-        {/* Red angry eyes effect for intense emotions */}
-        {(emotion === 'furious' || emotion === 'hostile') && (
-          <>
-            <ellipse
-              cx="77"
-              cy="95"
-              rx={features.eyeSize + 4}
-              ry={features.eyeSize + 6}
-              fill="red"
-              opacity="0.3"
+        {features.map((row, rowIndex) =>
+          row.map((pixel, colIndex) => (
+            <div
+              key={`${rowIndex}-${colIndex}`}
+              style={{
+                width: `${pixelSize}px`,
+                height: `${pixelSize}px`,
+                backgroundColor: getPixelColor(pixel),
+                border: pixel !== '0' ? '0.5px solid rgba(0, 0, 0, 0.08)' : 'none',
+              }}
             />
-            <ellipse
-              cx="123"
-              cy="95"
-              rx={features.eyeSize + 4}
-              ry={features.eyeSize + 6}
-              fill="red"
-              opacity="0.3"
-            />
-          </>
+          ))
         )}
+      </div>
 
-        {/* Nose */}
-        <path
-          d="M 100 110 L 95 120 L 105 120 Z"
-          fill="#CC9966"
-          stroke="black"
-          strokeWidth="2"
-        />
-
-        {/* Mouth - changes with emotion */}
-        <path
-          d={features.mouthCurve}
-          stroke="black"
-          strokeWidth="3"
-          fill="none"
-          strokeLinecap="round"
-        />
-
-        {/* Anger veins for intense emotions */}
-        {(emotion === 'furious' || emotion === 'hostile') && (
-          <>
-            <path
-              d="M 145 70 L 150 65 L 155 70 L 150 60"
-              stroke="#FF0000"
-              strokeWidth="2"
-              fill="none"
-            />
-            <path
-              d="M 45 70 L 40 65 L 35 70 L 40 60"
-              stroke="#FF0000"
-              strokeWidth="2"
-              fill="none"
-            />
-          </>
-        )}
-
-        {/* Furrowed brow wrinkles */}
-        <line
-          x1="60"
-          y1="75"
-          x2="70"
-          y2="80"
-          stroke="black"
-          strokeWidth="1.5"
-          opacity="0.5"
-        />
-        <line
-          x1="130"
-          y1="80"
-          x2="140"
-          y2="75"
-          stroke="black"
-          strokeWidth="1.5"
-          opacity="0.5"
-        />
-
-        {/* Gritted teeth for hostile emotion */}
-        {emotion === 'hostile' && (
-          <g>
-            <line x1="85" y1="138" x2="85" y2="143" stroke="white" strokeWidth="2"/>
-            <line x1="92" y1="135" x2="92" y2="140" stroke="white" strokeWidth="2"/>
-            <line x1="100" y1="133" x2="100" y2="138" stroke="white" strokeWidth="2"/>
-            <line x1="108" y1="135" x2="108" y2="140" stroke="white" strokeWidth="2"/>
-            <line x1="115" y1="138" x2="115" y2="143" stroke="white" strokeWidth="2"/>
-          </g>
-        )}
-      </svg>
-
-      {/* Active indicator */}
+      {/* Active indicator with enhanced styling */}
       {isActive && (
-        <div className="absolute bottom-2 right-2 flex items-center space-x-2">
-          <div className="w-3 h-3 bg-comic-red rounded-full animate-pulse" />
-          <span className="comic-text text-xs">ACTIVE</span>
+        <div className="absolute bottom-3 right-3">
+          <Badge variant="outline" className="bg-green-50 border-green-500 text-green-700">
+            <div className="w-2 h-2 bg-green-500 rounded-full animate-pulse mr-2" />
+            Active
+          </Badge>
         </div>
       )}
 
-      {/* Ben-Day dots overlay */}
-      <div className="absolute inset-0 benday-dots opacity-10 pointer-events-none" />
-    </div>
+      {/* Subtle texture overlay */}
+      <div className="absolute inset-0 opacity-5 pointer-events-none rounded-xl" style={{
+        backgroundImage: 'repeating-linear-gradient(0deg, #000 0px, #000 1px, transparent 1px, transparent 2px), repeating-linear-gradient(90deg, #000 0px, #000 1px, transparent 1px, transparent 2px)',
+        backgroundSize: '2px 2px'
+      }} />
+    </Card>
   );
 }

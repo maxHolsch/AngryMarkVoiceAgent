@@ -2,16 +2,31 @@
 @tailwind components;
 @tailwind utilities;
 
-@import url('https://fonts.googleapis.com/css2?family=Bangers&family=Permanent+Marker&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
 
 :root {
-  --comic-red: #FF0000;
-  --comic-blue: #0066FF;
-  --comic-yellow: #FFFF00;
-  --comic-black: #000000;
-  --comic-white: #FFFFFF;
-  --comic-paper: #F5E6D3;
-  --comic-shadow: rgba(0, 0, 0, 0.8);
+  /* Alium-inspired Color Palette */
+  --alium-teal: #40C0B0;
+  --alium-blue: #6BA8D6;
+  --alium-pink: #E5C0D8;
+  --alium-beige: #E8D4A4;
+  --alium-black: #000000;
+  --alium-white: #FFFFFF;
+  --alium-off-white: #F5F5F5;
+
+  /* Semantic colors */
+  --primary: var(--alium-teal);
+  --secondary: var(--alium-blue);
+  --accent: var(--alium-pink);
+  --neutral: var(--alium-beige);
+  --text-dark: var(--alium-black);
+  --text-light: #4A4A4A;
+  --bg-light: var(--alium-off-white);
+  --border-color: #E0E0E0;
+  --error-red: #E74C3C;
+  --success-green: #27AE60;
+  --shadow: rgba(0, 0, 0, 0.08);
+  --shadow-md: rgba(0, 0, 0, 0.12);
 }
 
 * {
@@ -24,187 +39,309 @@ html,
 body {
   max-width: 100vw;
   overflow-x: hidden;
-  font-family: 'Permanent Marker', cursive;
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
 
 body {
-  background: var(--comic-paper);
-  color: var(--comic-black);
+  background: var(--bg-light);
+  color: var(--text-dark);
 }
 
-/* Comic Book Typography */
-.comic-title {
-  font-family: 'Bangers', cursive;
-  letter-spacing: 2px;
-  text-transform: uppercase;
-  text-shadow:
-    3px 3px 0px var(--comic-black),
-    4px 4px 0px var(--comic-shadow);
+/* Alium Typography */
+.alium-title {
+  font-family: 'Inter', sans-serif;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  line-height: 1.2;
 }
 
-.comic-text {
-  font-family: 'Permanent Marker', cursive;
-  text-shadow: 1px 1px 0px var(--comic-black);
+.alium-heading {
+  font-family: 'Inter', sans-serif;
+  font-weight: 600;
+  line-height: 1.3;
 }
 
-/* Utility: remove text dropshadow inside a container */
-.no-text-shadow .comic-text {
-  text-shadow: none !important;
+.alium-body {
+  font-family: 'Inter', sans-serif;
+  font-weight: 400;
+  line-height: 1.6;
 }
 
-/* Ben-Day Dots Background Pattern */
-.benday-dots {
-  background-image:
-    radial-gradient(circle, var(--comic-black) 1px, transparent 1px);
-  background-size: 8px 8px;
-  background-position: 0 0, 4px 4px;
-}
-
-/* Comic Panel Borders */
-.comic-panel {
-  border: 4px solid var(--comic-black);
-  box-shadow:
-    inset -4px -4px 0px rgba(0, 0, 0, 0.2),
-    8px 8px 0px var(--comic-shadow);
-  position: relative;
-}
-
-.comic-panel::before {
-  content: '';
-  position: absolute;
-  top: -4px;
-  left: -4px;
-  right: -4px;
-  bottom: -4px;
-  border: 2px solid var(--comic-white);
-  pointer-events: none;
-}
-
-/* Speech Bubble */
-.speech-bubble {
-  position: relative;
-  background: var(--comic-white);
-  border: 3px solid var(--comic-black);
+/* Alium Card Styling */
+.alium-card {
+  background: white;
   border-radius: 20px;
-  padding: 20px;
-  box-shadow: 4px 4px 0px var(--comic-shadow);
+  box-shadow: 0 4px 16px var(--shadow);
+  transition: all 0.3s ease;
 }
 
-.speech-bubble::after {
-  content: '';
-  position: absolute;
-  bottom: -20px;
-  left: 30px;
-  width: 0;
-  height: 0;
-  border: 15px solid transparent;
-  border-top-color: var(--comic-black);
-  border-bottom: 0;
-  margin-left: -15px;
+.alium-card:hover {
+  box-shadow: 0 8px 24px var(--shadow-md);
+  transform: translateY(-4px);
 }
 
-.speech-bubble::before {
-  content: '';
-  position: absolute;
-  bottom: -15px;
-  left: 30px;
-  width: 0;
-  height: 0;
-  border: 13px solid transparent;
-  border-top-color: var(--comic-white);
-  border-bottom: 0;
-  margin-left: -13px;
-  z-index: 1;
-}
-
-/* Thought Bubble */
-.thought-bubble {
-  position: relative;
-  background: var(--comic-white);
-  border: 3px solid var(--comic-black);
-  border-radius: 50%;
-  padding: 30px;
-  box-shadow: 4px 4px 0px var(--comic-shadow);
-}
-
-/* Action Text Effect */
-.action-text {
-  font-family: 'Bangers', cursive;
-  font-size: 3rem;
-  color: var(--comic-red);
-  text-shadow:
-    2px 2px 0px var(--comic-yellow),
-    4px 4px 0px var(--comic-black);
-  transform: skew(-5deg);
-  letter-spacing: 3px;
-}
-
-/* Button Styles */
-.comic-button {
-  font-family: 'Bangers', cursive;
-  font-size: 1.5rem;
-  background: var(--comic-yellow);
-  border: 4px solid var(--comic-black);
-  color: var(--comic-black);
-  padding: 15px 30px;
-  text-transform: uppercase;
+/* Alium Button */
+.alium-button {
+  font-family: 'Inter', sans-serif;
+  font-size: 1rem;
+  font-weight: 600;
+  background: var(--alium-black);
+  border: none;
+  color: white;
+  padding: 14px 32px;
+  border-radius: 12px;
   cursor: pointer;
-  transition: all 0.1s ease;
-  box-shadow: 4px 4px 0px var(--comic-black);
-  position: relative;
+  transition: all 0.2s ease;
+  letter-spacing: 0.02em;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
 }
 
-.comic-button:hover {
-  transform: translate(2px, 2px);
-  box-shadow: 2px 2px 0px var(--comic-black);
+.alium-button:hover {
+  background: #2A2A2A;
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
 }
 
-.comic-button:active {
-  transform: translate(4px, 4px);
-  box-shadow: 0px 0px 0px var(--comic-black);
+.alium-button:active {
+  transform: translateY(0);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
 }
 
-/* Halftone Effect */
-.halftone {
-  position: relative;
-}
-
-.halftone::after {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  background-image:
-    radial-gradient(circle, rgba(255, 0, 0, 0.2) 1px, transparent 1px);
-  background-size: 4px 4px;
-  pointer-events: none;
-}
-
-/* Zoom Lines Effect */
-@keyframes zoom-lines {
-  0% {
-    transform: scale(1);
-    opacity: 1;
-  }
-  100% {
-    transform: scale(1.5);
+/* Dot Animations */
+@keyframes dot-fade-in {
+  from {
     opacity: 0;
+    transform: scale(0.8);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
   }
 }
 
-.zoom-effect {
-  position: relative;
-  animation: zoom-lines 0.5s ease-out infinite;
+@keyframes dot-pulse {
+  0%, 100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.7;
+    transform: scale(1.1);
+  }
 }
 
-/* Character Select Hover Effect */
-.character-card {
-  transition: transform 0.2s ease, box-shadow 0.2s ease;
+@keyframes dot-float {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-3px);
+  }
 }
 
-.character-card:hover {
-  transform: scale(1.05) rotate(-2deg);
-  box-shadow: 8px 8px 0px var(--comic-shadow);
+/* School of Fish - 8 Directional Swim Animations */
+@keyframes dot-swim-n {
+  0%, 100% {
+    transform: translate(0, 0);
+  }
+  50% {
+    transform: translate(0, -15px);
+  }
+}
+
+@keyframes dot-swim-ne {
+  0%, 100% {
+    transform: translate(0, 0);
+  }
+  50% {
+    transform: translate(12px, -12px);
+  }
+}
+
+@keyframes dot-swim-e {
+  0%, 100% {
+    transform: translate(0, 0);
+  }
+  50% {
+    transform: translate(15px, 0);
+  }
+}
+
+@keyframes dot-swim-se {
+  0%, 100% {
+    transform: translate(0, 0);
+  }
+  50% {
+    transform: translate(12px, 12px);
+  }
+}
+
+@keyframes dot-swim-s {
+  0%, 100% {
+    transform: translate(0, 0);
+  }
+  50% {
+    transform: translate(0, 15px);
+  }
+}
+
+@keyframes dot-swim-sw {
+  0%, 100% {
+    transform: translate(0, 0);
+  }
+  50% {
+    transform: translate(-12px, 12px);
+  }
+}
+
+@keyframes dot-swim-w {
+  0%, 100% {
+    transform: translate(0, 0);
+  }
+  50% {
+    transform: translate(-15px, 0);
+  }
+}
+
+@keyframes dot-swim-nw {
+  0%, 100% {
+    transform: translate(0, 0);
+  }
+  50% {
+    transform: translate(-12px, -12px);
+  }
+}
+
+.dot-animate-in {
+  animation: dot-fade-in 0.5s ease-out forwards;
+}
+
+.dot-pulse {
+  animation: dot-pulse 2s ease-in-out infinite;
+}
+
+.dot-float {
+  animation: dot-float 3s ease-in-out infinite;
+}
+
+/* School of Fish Animation Classes */
+.dot-swim-n {
+  animation: dot-swim-n 3.5s ease-in-out infinite;
+}
+
+.dot-swim-ne {
+  animation: dot-swim-ne 4s ease-in-out infinite;
+}
+
+.dot-swim-e {
+  animation: dot-swim-e 3.8s ease-in-out infinite;
+}
+
+.dot-swim-se {
+  animation: dot-swim-se 4.2s ease-in-out infinite;
+}
+
+.dot-swim-s {
+  animation: dot-swim-s 3.6s ease-in-out infinite;
+}
+
+.dot-swim-sw {
+  animation: dot-swim-sw 4.1s ease-in-out infinite;
+}
+
+.dot-swim-w {
+  animation: dot-swim-w 3.9s ease-in-out infinite;
+}
+
+.dot-swim-nw {
+  animation: dot-swim-nw 3.7s ease-in-out infinite;
+}
+
+/* Page Background Colors */
+.bg-alium-teal {
+  background-color: var(--alium-teal);
+}
+
+.bg-alium-blue {
+  background-color: var(--alium-blue);
+}
+
+.bg-alium-pink {
+  background-color: var(--alium-pink);
+}
+
+.bg-alium-beige {
+  background-color: var(--alium-beige);
+}
+
+
+
+@layer base {
+  :root {
+    /* Alium-aligned shadCN theme */
+    --background: 0 0% 96%; /* alium-off-white */
+    --foreground: 0 0% 0%; /* alium-black */
+    --card: 0 0% 100%;
+    --card-foreground: 0 0% 0%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 0 0% 0%;
+    --primary: 172 50% 50%; /* alium-teal */
+    --primary-foreground: 0 0% 100%;
+    --secondary: 207 50% 63%; /* alium-blue */
+    --secondary-foreground: 0 0% 0%;
+    --muted: 40 42% 88%; /* alium-beige */
+    --muted-foreground: 0 0% 29%;
+    --accent: 320 30% 86%; /* alium-pink */
+    --accent-foreground: 0 0% 0%;
+    --destructive: 4 66% 57%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 0 0% 88%;
+    --input: 0 0% 88%;
+    --ring: 172 50% 50%;
+    --chart-1: 172 50% 50%;
+    --chart-2: 207 50% 63%;
+    --chart-3: 320 30% 86%;
+    --chart-4: 40 42% 88%;
+    --chart-5: 0 0% 0%;
+    --radius: 1rem;
+  }
+  .dark {
+    --background: 222 47% 11%;
+    --foreground: 210 40% 98%;
+    --card: 222 47% 11%;
+    --card-foreground: 210 40% 98%;
+    --popover: 222 47% 11%;
+    --popover-foreground: 210 40% 98%;
+    --primary: 213 94% 33%;
+    --primary-foreground: 210 40% 98%;
+    --secondary: 217 19% 27%;
+    --secondary-foreground: 210 40% 98%;
+    --muted: 217 19% 27%;
+    --muted-foreground: 215 20% 65%;
+    --accent: 188 91% 37%;
+    --accent-foreground: 210 40% 98%;
+    --destructive: 0 72% 51%;
+    --destructive-foreground: 210 40% 98%;
+    --border: 217 19% 27%;
+    --input: 217 19% 27%;
+    --ring: 188 91% 37%;
+    --chart-1: 188 91% 37%;
+    --chart-2: 187 92% 42%;
+    --chart-3: 213 94% 33%;
+    --chart-4: 158 64% 42%;
+    --chart-5: 160 84% 39%;
+  }
+}
+
+
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+  body {
+    @apply bg-background text-foreground;
+  }
 }

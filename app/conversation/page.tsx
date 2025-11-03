@@ -3,7 +3,21 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useConversation } from '@elevenlabs/react';
-import Avatar from '@/components/Avatar';
+import DotAvatar from '@/components/DotAvatar';
+import Navigation from '@/components/Navigation';
+import DotPattern from '@/components/DotPattern';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
+import { Badge } from '@/components/ui/badge';
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog';
+import { Separator } from '@/components/ui/separator';
+import { PhoneOff, Info, Mic, Volume2 } from 'lucide-react';
 
 export default function ConversationPage() {
   const [statusMessage, setStatusMessage] = useState('Click avatar to start...');
@@ -101,15 +115,25 @@ export default function ConversationPage() {
     }
   }, [conversation]);
 
-  const endConversation = useCallback(async () => {
+  const stopConversation = useCallback(async () => {
+    // Just stop the conversation without navigating
     try {
-      // Proactively mute mic to stop input frames immediately
+      setMicMuted(true);
+      await conversation.endSession();
+    } catch (error) {
+      console.error('Error stopping session:', error);
+    }
+  }, [conversation]);
+
+  const endConversation = useCallback(async () => {
+    // Stop conversation and navigate home
+    try {
       setMicMuted(true);
       await conversation.endSession();
     } catch (error) {
       console.error('Error ending session:', error);
     } finally {
-      // Always navigate back home regardless of endSession outcome
+      // Always navigate back home
       router.push('/');
     }
   }, [conversation, router]);
@@ -120,198 +144,294 @@ export default function ConversationPage() {
   const isAgentSpeaking = conversation.isSpeaking;
 
   return (
-    <main className="min-h-screen bg-comic-paper p-4">
-      <div className="max-w-7xl mx-auto">
-        {/* Header */}
-        <div className="text-center mb-6">
-          <h1 className="comic-title text-4xl md:text-6xl text-comic-red mb-2">
-            CONVERSATION SIMULATOR
-          </h1>
-          <div className="comic-panel bg-comic-white inline-block px-6 py-2">
-            <p className="comic-text text-lg">
-              Status: {statusMessage}
-            </p>
-          </div>
+    <>
+      <Navigation />
+      <main className="min-h-screen bg-alium-blue relative">
+        {/* Dot Pattern Decorations */}
+        <div className="absolute top-0 left-0 w-80 h-80 text-black/10">
+          <DotPattern pattern="diagonal" dotCount={30} size="sm" />
+        </div>
+        <div className="absolute bottom-0 right-0 w-96 h-96 text-black/10">
+          <DotPattern pattern="grid" dotCount={35} size="md" />
         </div>
 
-        <div className="grid md:grid-cols-2 gap-6">
-          {/* Left side - Avatar and Controls */}
-          <div className="space-y-6">
-            {/* Avatar - Click to start */}
-            <div className="flex justify-center">
-              <button
-                onClick={isConnected ? endConversation : startConversation}
-                className={`cursor-pointer hover:scale-105 transition-transform`}
-              >
-                <Avatar isActive={isConnected && isAgentSpeaking} />
-              </button>
-            </div>
+        <div className="max-w-7xl mx-auto px-4 py-8 relative z-10">
+          {/* Header */}
+          <div className="text-center mb-8">
+            <h1 className="alium-title text-3xl md:text-5xl mb-4 text-black">
+              Live Conversation
+            </h1>
+            <Badge
+              variant={isConnected ? "default" : "secondary"}
+              className="px-6 py-3 text-sm shadow-sm border-0"
+            >
+              <div className={`w-2 h-2 rounded-full mr-2 ${isConnected ? 'bg-white animate-pulse' : 'bg-black/40'}`} />
+              {statusMessage}
+            </Badge>
+          </div>
 
-            {!isConnected && (
-              <div className="text-center">
-                <p className="comic-text text-xl text-comic-red animate-pulse">
-                  👆 CLICK AVATAR TO START!
-                </p>
-              </div>
-            )}
-
-            {/* Controls */}
-            <div className="comic-panel bg-comic-white p-6 space-y-4">
-              <h2 className="comic-text text-2xl text-center mb-4">CONTROLS</h2>
-
-              <div className="space-y-3">
-                <div
-                  className={`flex items-center justify-between p-3 border-2 border-comic-black transition-colors ${
-                    'bg-comic-yellow cursor-pointer hover:bg-yellow-300'
-                  }`}
-                  onClick={isConnected ? endConversation : startConversation}
-                >
-                  <span className="comic-text">Connection:</span>
-                  <span className={`comic-text ${isConnected ? 'text-green-600' : 'text-comic-red'}`}>
-                    {isConnected ? '● ACTIVE' : '○ INACTIVE'}
-                  </span>
-                </div>
-
-                <div className="flex items-center justify-between p-3 bg-comic-blue bg-opacity-20 border-2 border-comic-black">
-                  <span className="comic-text">Agent Status:</span>
-                  <span className="comic-text">
-                    {isAgentSpeaking ? '🎤 SPEAKING' : '👂 LISTENING'}
-                  </span>
-                </div>
-
+          <div className="grid md:grid-cols-2 gap-6">
+            {/* Left side - Avatar and Controls */}
+            <div className="space-y-6">
+              {/* Avatar - Click to start/stop */}
+              <div className="flex justify-center">
                 <button
-                  onClick={endConversation}
-                  className="comic-button w-full bg-comic-red text-comic-white"
+                  onClick={isConnected ? stopConversation : startConversation}
+                  className={`cursor-pointer hover:scale-[1.02] transition-transform`}
                 >
-                  END CONVERSATION
+                  <DotAvatar isActive={isConnected} isSpeaking={isAgentSpeaking} />
                 </button>
               </div>
 
-              {/* Instructions */}
-              <div
-                className="speech-bubble mt-6 cursor-pointer"
-                onClick={() => setIsHintOpen(true)}
-                title="Show hint"
-                aria-label="Show hint"
-                role="button"
-              >
-                <p className="comic-text text-sm">
-                  💡 HINT: {!isConnected
-                    ? 'Click the yellow box or avatar to start the conversation!'
-                    : 'Speak clearly into your microphone. The agent will respond to your conversation attempts!'}
-                </p>
-              </div>
-            </div>
-          </div>
-
-          {/* Right side - Transcript */}
-          <div className="comic-panel bg-comic-white p-6">
-            <h2 className="comic-text text-2xl text-center mb-4">TRANSCRIPT</h2>
-
-            <div className="space-y-4 max-h-[600px] overflow-y-auto pr-2">
-              {transcriptMessages.length === 0 ? (
-                <div className="text-center py-12 opacity-50">
-                  <p className="comic-text text-lg">
-                    Conversation transcript will appear here...
-                  </p>
+              {!isConnected && (
+                <div className="text-center">
+                  <Badge variant="outline" className="text-base px-6 py-3 animate-pulse border-2 border-black/30 bg-white/90">
+                    Click avatar to start conversation
+                  </Badge>
                 </div>
-              ) : (
-                transcriptMessages.map((msg, idx) => (
-                  <div
-                    key={idx}
-                    className={`p-4 border-3 border-comic-black ${
-                      msg.role === 'user'
-                        ? 'bg-comic-blue bg-opacity-20 ml-8'
-                        : 'bg-comic-red bg-opacity-20 mr-8'
+              )}
+
+              {/* Controls */}
+              <Card className="alium-card border-0 shadow-lg">
+                <CardHeader>
+                  <CardTitle className="alium-heading text-center text-xl">Controls</CardTitle>
+                </CardHeader>
+                <CardContent className="space-y-3">
+                  <Card
+                    className={`cursor-pointer transition-all border-0 ${
+                      isConnected
+                        ? 'bg-alium-beige hover:bg-alium-beige/80'
+                        : 'bg-alium-off-white hover:bg-gray-100'
                     }`}
+                    onClick={isConnected ? stopConversation : startConversation}
                   >
-                    <div className="flex items-start space-x-2">
-                      <span className="comic-text font-bold text-sm">
-                        {msg.role === 'user' ? 'YOU:' : 'AGENT:'}
-                      </span>
-                      <p className="comic-text text-sm flex-1">
-                        {msg.text}
+                    <CardContent className="flex items-center justify-between p-4">
+                      <span className="alium-body font-medium">Connection:</span>
+                      <Badge variant={isConnected ? "default" : "secondary"} className="gap-2 border-0">
+                        <div className={`w-2 h-2 rounded-full ${isConnected ? 'bg-white' : 'bg-black/40'}`} />
+                        {isConnected ? 'Active' : 'Inactive'}
+                      </Badge>
+                    </CardContent>
+                  </Card>
+
+                  <Card className="border-0 bg-alium-off-white">
+                    <CardContent className="flex items-center justify-between p-4">
+                      <span className="alium-body font-medium">Agent Status:</span>
+                      <Badge variant="outline" className="gap-2">
+                        {isAgentSpeaking ? (
+                          <>
+                            <Volume2 className="h-4 w-4" />
+                            Speaking
+                          </>
+                        ) : (
+                          <>
+                            <Mic className="h-4 w-4" />
+                            Listening
+                          </>
+                        )}
+                      </Badge>
+                    </CardContent>
+                  </Card>
+
+                  <Button
+                    onClick={endConversation}
+                    variant="destructive"
+                    className="w-full"
+                    size="lg"
+                  >
+                    <PhoneOff className="mr-2 h-4 w-4" />
+                    End Conversation
+                  </Button>
+
+                  <Separator className="my-4" />
+
+                  {/* Instructions */}
+                  <Card
+                    className="cursor-pointer hover:shadow-md transition-shadow bg-alium-pink/50 border-0"
+                    onClick={() => setIsHintOpen(true)}
+                  >
+                    <CardContent className="p-4">
+                      <div className="flex items-start gap-3">
+                        <Info className="h-5 w-5 text-black mt-0.5 flex-shrink-0" />
+                        <div className="flex-1">
+                          <p className="alium-body font-medium text-sm mb-1">Scenario Tips</p>
+                          <p className="alium-body text-xs text-black/70">
+                            {!isConnected
+                              ? 'Click the connection control or avatar to start'
+                              : 'Speak clearly and practice constructive communication'}
+                          </p>
+                        </div>
+                      </div>
+                    </CardContent>
+                  </Card>
+                </CardContent>
+              </Card>
+            </div>
+
+            {/* Right side - Transcript */}
+            <Card className="alium-card border-0 shadow-lg">
+              <CardHeader>
+                <CardTitle className="alium-heading text-center text-xl">Transcript</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <div className="space-y-3 max-h-[600px] overflow-y-auto pr-2">
+                  {transcriptMessages.length === 0 ? (
+                    <div className="text-center py-12">
+                      <p className="alium-body text-black/60">
+                        Conversation transcript will appear here...
                       </p>
                     </div>
-                  </div>
-                ))
-              )}
-            </div>
+                  ) : (
+                    transcriptMessages.map((msg, idx) => (
+                      <Card
+                        key={idx}
+                        className={`border-0 ${
+                          msg.role === 'user'
+                            ? 'bg-alium-teal/30 ml-8'
+                            : 'bg-alium-pink/40 mr-8'
+                        }`}
+                      >
+                        <CardContent className="p-4">
+                          <div className="flex flex-col space-y-1">
+                            <Badge
+                              variant="outline"
+                              className="text-xs w-fit mb-1 border-black/20 bg-white/50"
+                            >
+                              {msg.role === 'user' ? 'You' : 'Alex (Agent)'}
+                            </Badge>
+                            <p className="alium-body text-sm text-black">
+                              {msg.text}
+                            </p>
+                          </div>
+                        </CardContent>
+                      </Card>
+                    ))
+                  )}
+                </div>
+              </CardContent>
+            </Card>
           </div>
+
         </div>
-
-        {/* Comic action words */}
-        {/* Removed the SPEAKING overlay per request */}
-
-        {/* Removed the LISTENING overlay per request */}
-      </div>
+      </main>
       {/* Hint Modal */}
-      {isHintOpen && (
-        <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-50"
-          onClick={() => setIsHintOpen(false)}
-        >
-          <div
-            className="comic-panel bg-comic-white max-w-2xl w-[90%] max-h-[80vh] overflow-y-auto p-6 relative no-text-shadow"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <button
-              className="absolute top-3 right-3 comic-button bg-comic-red text-comic-white"
-              onClick={() => setIsHintOpen(false)}
-              aria-label="Close hint"
-            >
-              CLOSE
-            </button>
+      <Dialog open={isHintOpen} onOpenChange={setIsHintOpen}>
+        <DialogContent className="max-w-3xl max-h-[85vh] overflow-y-auto border-0">
+          <DialogHeader>
+            <DialogTitle className="alium-heading text-2xl">The Situation with Alex</DialogTitle>
+            <DialogDescription className="alium-body">
+              Read this scenario carefully to understand the context of your conversation
+            </DialogDescription>
+          </DialogHeader>
 
-            <h2 className="comic-text text-2xl mb-3">The Situation with Alex</h2>
+          <div className="space-y-5 mt-4">
+            <div>
+              <h3 className="alium-heading text-lg mb-2">Who You Are</h3>
+              <p className="alium-body text-black/70 leading-relaxed">
+                You're a mid-level team member at a tech company. You've been here for 2-3 years and work on a product team with six other people, including Alex.
+              </p>
+            </div>
 
-            <h3 className="comic-text text-xl mb-1">Who You Are</h3>
-            <p className="comic-text text-sm mb-4">
-              You're a mid-level team member at a tech company. You've been here for 2-3 years and work on a product team with six other people, including Alex.
-            </p>
+            <Separator />
 
-            <h3 className="comic-text text-xl mb-1">Who Alex Is</h3>
-            <p className="comic-text text-sm mb-4">
-              Alex is your peer—same level, no reporting relationship. Alex has been on the team for 18 months, is technically skilled, and clearly cares about the work. In meetings, Alex brings energy and is often first to speak up.
-            </p>
+            <div>
+              <h3 className="alium-heading text-lg mb-2">Who Alex Is</h3>
+              <p className="alium-body text-black/70 leading-relaxed">
+                Alex is your peer—same level, no reporting relationship. Alex has been on the team for 18 months, is technically skilled, and clearly cares about the work. In meetings, Alex brings energy and is often first to speak up.
+              </p>
+            </div>
 
-            <h3 className="comic-text text-xl mb-1">The Problem</h3>
-            <p className="comic-text text-sm mb-4">
-              Over the past few months, Alex has been interrupting people in meetings. When someone is explaining an idea, Alex jumps in with responses before they finish. This happens multiple times per meeting
-            </p>
+            <Separator />
 
-            <h3 className="comic-text text-xl mb-1">Example 1: Monday's Sprint Planning</h3>
-            <p className="comic-text text-sm mb-4">
-              Jordan was explaining a concern: "I'm worried about the timeline because the API integration is going to take longer than we—"<br />
-              Alex cut in: "We can just use the legacy endpoint for now and swap it out later. Problem solved. What's next?"<br />
-              Jordan stopped talking, looked deflated, and didn't speak again for the rest of the meeting.
-            </p>
+            <div>
+              <h3 className="alium-heading text-lg mb-2">About Steambot</h3>
+              <p className="alium-body text-black/70 leading-relaxed mb-3">
+                <strong>Steambot</strong> is designed to challenge your communication skills under pressure. It will disagree with you forcefully and use every conversational trick in the book to throw you off balance.
+              </p>
+              <p className="alium-body text-black/70 leading-relaxed mb-3">
+                This reflects reality: even healthy communication techniques can fail under toxic conditions. Techniques don't always work immediately, and under stress, people often default to their limbic system responses.
+              </p>
+              <p className="alium-body text-black/70 leading-relaxed">
+                Steambot will use logical fallacies, emotional manipulation, interruptions, and deflection tactics. The key question is: <em>Can you stay present and cognizant of what's happening?</em>
+              </p>
+            </div>
 
-            <h3 className="comic-text text-xl mb-1">Example 2: Wednesday's Design Review</h3>
-            <p className="comic-text text-sm mb-4">
-              Sam was walking through mockups: "We moved the settings menu because user testing showed that people were—"<br />
-              Alex interrupted: "Yeah, that makes sense. We should definitely do that. Can we talk about the dashboard redesign now?"<br />
-              Sam said "okay" quietly and moved on. Later, Sam told you privately that she feels like Alex doesn't really listen.
-            </p>
+            <Separator />
 
-            <h3 className="comic-text text-xl mb-1">What You've Heard</h3>
-            <p className="comic-text text-sm mb-4">
-              Two teammates have mentioned this to you:<br />
-              • Jordan said they feel "talked over" and have started staying quiet in meetings<br />
-              • Sam said Alex "steamrolls discussions"
-            </p>
+            <Card className="bg-alium-beige/50 border-0">
+              <CardHeader>
+                <CardTitle className="alium-heading text-lg">What Steambot Will Do</CardTitle>
+              </CardHeader>
+              <CardContent className="alium-body text-sm leading-relaxed space-y-2">
+                <p>
+                  Steambot is programmed to "win" the argument using these tactics:
+                </p>
+                <ul className="list-disc list-inside space-y-1 ml-2">
+                  <li><strong>Interruptions:</strong> Cutting you off mid-sentence to derail your point</li>
+                  <li><strong>Logical fallacies:</strong> Straw man arguments, false dilemmas, and slippery slopes</li>
+                  <li><strong>Emotional manipulation:</strong> Appeals to fear, anger, or guilt</li>
+                  <li><strong>Deflection:</strong> Changing the subject when cornered or avoiding your main points</li>
+                  <li><strong>Dismissiveness:</strong> Minimizing your concerns and perspective</li>
+                </ul>
+              </CardContent>
+            </Card>
 
-            <p className="comic-text text-sm mb-4">
-              You haven't been taking notes or tracking every instance, but you've started noticing it yourself. It happens at least 3-4 times per meeting. Alex doesn't seem to realize they're doing it.
-            </p>
+            <Card className="bg-alium-beige/50 border-0">
+              <CardHeader>
+                <CardTitle className="alium-heading text-lg">Your Challenge</CardTitle>
+              </CardHeader>
+              <CardContent className="alium-body text-sm leading-relaxed space-y-2">
+                <p>
+                  The goal here isn't to win the argument. Your challenge is to:
+                </p>
+                <ul className="list-disc list-inside space-y-1 ml-2">
+                  <li>Stay calm and composed even under conversational pressure</li>
+                  <li>Continue using constructive communication techniques despite resistance</li>
+                  <li>Recognize manipulative tactics without getting emotionally drawn in</li>
+                  <li>Maintain your emotional regulation even when techniques don't immediately work</li>
+                  <li>Build resilience for having difficult conversations in real life</li>
+                </ul>
+              </CardContent>
+            </Card>
 
-            <h3 className="comic-text text-xl mb-1">What's About to Happen</h3>
-            <p className="comic-text text-sm">
-              You've decided to talk to Alex about it directly. You've asked Alex to hop on a quick Zoom call. Alex thinks it's just a regular check-in—they don't know this conversation is coming. Best of luck, and remember to use constructive communication techniques
-            </p>
+            <Separator />
+
+            <div>
+              <h3 className="alium-heading text-lg mb-2">Understanding the Scenario Context</h3>
+              <p className="alium-body text-black/70 leading-relaxed mb-3">
+                This conversation is framed as a discussion with Alex, your peer on the team. The backstory about Alex interrupting you in meetings is the opening premise for the conversation.
+              </p>
+              <ul className="list-disc list-inside alium-body text-black/70 space-y-1 ml-2">
+                <li>In reality, "Alex" is <strong>Steambot</strong>, an intentionally difficult AI opponent</li>
+                <li>Steambot will likely deny the behavior, deflect, and push back against your feedback</li>
+                <li>The scenario behavior is just a starting point—the real challenge is how you respond</li>
+              </ul>
+              <p className="alium-body text-black/70 leading-relaxed mt-3">
+                Remember: this is a training exercise to practice staying composed under pressure. Your constructive communication techniques may not work immediately, and that's okay—the practice is in maintaining them despite resistance.
+              </p>
+            </div>
+
+            <Separator />
+
+            <Card className="bg-alium-pink/30 border-0 border-l-4 border-alium-pink">
+              <CardHeader>
+                <CardTitle className="alium-heading text-lg">Ready to Start?</CardTitle>
+              </CardHeader>
+              <CardContent className="alium-body leading-relaxed space-y-2">
+                <p>
+                  When you're ready, you'll give Alex feedback about the interruptions in meetings. Remember that Steambot will use every conversational tactic available to make this difficult.
+                </p>
+                <p className="font-semibold">
+                  Your goal is to maintain your communication skills under pressure—not to win the argument or change Steambot's mind.
+                </p>
+                <p>
+                  Good luck, and remember to stay emotionally regulated throughout the conversation!
+                </p>
+              </CardContent>
+            </Card>
           </div>
-        </div>
-      )}
-    </main>
+        </DialogContent>
+      </Dialog>
+    </>
   );
 }
